@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Corn Clicker Simulator - Elite Edition</title>
+
+
+
+<style>
+
+html, body {
+
+  margin: 0;
+
+  padding: 0;
+
+  height: 100%;
+
+  background: #e2b35a;
+
+  font-family: Arial;
+
+  overflow-x: hidden; 
+
+}
+
+
+
+body{
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  background: linear-gradient(#fff6b0,#e2b35a);
+
+  min-height: 100vh;
+
+  transition: background 1s ease;
+
+  color: #3b2a1a;
+
+  padding-bottom: 50px;
+
+}
+
+
+
+#hud{
+
+  width: 100%;
+
+  text-align: center;
+
+  padding: 12px;
+
+  font-weight: bold;
+
+  background: rgba(255,255,255,0.35);
+
+  z-index: 100;
+
+  position: sticky;
+
+  top: 0;
+
+}
+
+
+
+#globalWeather{
+
+  margin-top: 6px;
+
+  padding: 8px 14px;
+
+  background: rgba(255,255,255,0.4);
+
+  border-radius: 10px;
+
+  font-weight: bold;
+
+  z-index: 10;
+
+}
+
+
+
+#corn{
+
+  font-size: 140px;
+
+  margin-top: 10px;
+
+  cursor: pointer;
+
+  user-select: none;
+
+  transition: transform 0.1s;
+
+  z-index: 10;
+
+}
+
+#corn:active{ transform: scale(0.9); }
+
+
+
+#tabs{
+
+  display: flex;
+
+  gap: 6px;
+
+  margin-top: 10px;
+
+  flex-wrap: wrap;
+
+  justify-content: center;
+
+  z-index: 10;
+
+}
+
+.tab{
+
+  padding: 10px;
+
+  background: #c98a2d;
+
+  border-radius: 10px;
+
+  cursor: pointer;
+
+  font-weight: bold;
+
+  color: white;
+
+}
+
+
+
+#adminTab { display: none; background: #c0392b; border: 2px solid gold; animation: glow 1.5s infinite alternate; }
+
+@keyframes glow { from { box-shadow: 0 0 5px red; } to { box-shadow: 0 0 20px red; } }
+
+
+
+.panel{
+
+  display: none;
+
+  margin-top: 10px;
+
+  width: 90%;
+
+  max-width: 400px;
+
+  margin-bottom: 30px;
+
+  z-index: 10;
+
+}
+
+.panel.active{ display: block; }
+
+
+
+.card{
+
+  background: rgba(255,255,255,0.45);
+
+  padding: 15px;
+
+  border-radius: 14px;
+
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+
+}
+
+
+
+.subtabs{
+
+  display: flex;
+
+  gap: 6px;
+
+  margin-bottom: 10px;
+
+}
+
+.subtab{
+
+  flex: 1;
+
+  padding: 8px;
+
+  background: #b87e28;
+
+  border-radius: 8px;
+
+  cursor: pointer;
+
+  text-align: center;
+
+  font-weight: bold;
+
+  color: white;
+
+}
+
+
+
+.subpanel{ display: none; max-height: 400px; overflow-y: auto; padding-right: 5px; }
+
+.subpanel.active{ display: block; }
+
+
+
+.upg{
+
+  padding: 10px;
+
+  margin-bottom: 6px;
+
+  background: rgba(0,0,0,0.08);
+
+  border-radius: 10px;
+
+  cursor: pointer;
+
+}
+
+
+
+button{
+
+  width: 100%;
+
+  padding: 10px;
+
+  margin-top: 6px;
+
+  border: none;
+
+  border-radius: 8px;
+
+  background: #7a4b1e;
+
+  color: white;
+
+  cursor: pointer;
+
+}
+
+
+
+.danger { background: #b03a2e; }
+
+.admin-btn { background: #2c3e50; margin-bottom: 5px; border: 1px solid #34495e; font-size: 12px; }
+
+
+
+.adm-row { display: flex; gap: 4px; margin-bottom: 8px; }
+
+.adm-input { flex: 1; padding: 6px; border-radius: 4px; border: 1px solid #00ff00; background: #000; color: #00ff00; font-family: monospace; }
+
+.adm-lbl { font-size: 10px; color: #00ff00; margin-bottom: 2px; display: block; }
+
+
+
+.animal {
+
+  position: fixed;
+
+  font-size: 35px;
+
+  user-select: none;
+
+  pointer-events: none;
+
+  transition: left 3s ease-in-out, top 3s ease-in-out;
+
+  z-index: 1;
+
+}
+
+</style>
+
+</head>
+
+
+
+<body>
+
+
+
+<div id="hud">
+
+    Corn: <span id="cornDisplay">0</span> | 
+
+    CPC:<span id="cpcDisplay">1</span> | 
+
+    CPS:<span id="cpsDisplay">0</span> | 
+
+    Rebirths:<span id="rebirthDisplay">0</span> 
+
+    (<span id="multDisplay">x1</span>)<br>
+
+    <span style="color: #b8860b;">✨ Golden Kernels: <span id="kernelDisplay">0</span></span>
+
+</div>
+
+
+
+<div id="globalWeather">☀️ Clear Weather</div>
+
+<div id="corn">🌽</div>
+
+
+
+<div id="tabs">
+
+  <div class="tab" onclick="openTab('shop')">🏪 Shop</div>
+
+  <div class="tab" onclick="openTab('pets')">🐾 Pets</div>
+
+  <div class="tab" onclick="openTab('prestige')">✨ Prestige</div>
+
+  <div class="tab" onclick="openTab('weather')">🌤️ Weather</div>
+
+  <div class="tab" onclick="openTab('ach')">🏆 Achievements</div>
+
+  <div class="tab" onclick="openTab('rebirth')">🔁 Rebirth</div>
+
+  <div class="tab" onclick="openTab('settings')">⚙️ Settings</div>
+
+  <div class="tab" id="adminTab" onclick="openTab('adminPanel')">💀 ADMIN</div>
+
+</div>
+
+
+
+<div id="shop" class="panel active">
+
+  <div class="card">
+
+    <div class="subtabs">
+
+      <div class="subtab" onclick="openSub('cpc')">👆 CPC</div>
+
+      <div class="subtab" onclick="openSub('cps')">🌾 CPS</div>
+
+    </div>
+
+    <div id="cpc" class="subpanel active"></div>
+
+    <div id="cps" class="subpanel"></div>
+
+  </div>
+
+</div>
+
+
+
+<div id="pets" class="panel">
+
+  <div class="card">
+
+    <h3>Farm Helpers</h3>
+
+    <div id="petList" class="subpanel active"></div>
+
+  </div>
+
+</div>
+
+
+
+<div id="prestige" class="panel">
+
+  <div class="card">
+
+    <h3>Prestige Shop</h3>
+
+    <div id="prestigeList" class="subpanel active"></div>
+
+  </div>
+
+</div>
+
+
+
+<div id="weather" class="panel">
+
+  <div class="card">
+
+    <h3>Weather List</h3>
+
+    <div id="weatherList" class="subpanel active"></div>
+
+  </div>
+
+</div>
+
+
+
+<div id="ach" class="panel">
+
+  <div class="card">
+
+    <h3>Achievements</h3>
+
+    <div id="achList" class="subpanel active"></div>
+
+  </div>
+
+</div>
+
+
+
+<div id="rebirth" class="panel">
+
+  <div class="card">
+
+    <h3>Rebirth</h3>
+
+    <div id="rebirthStats" style="margin-bottom:10px; font-weight: bold;"></div>
+
+    <button id="rebirthBtn" onclick="rebirth()">Rebirth</button>
+
+  </div>
+
+</div>
+
+
+
+<div id="settings" class="panel">
+
+  <div class="card">
+
+    <h3>Settings</h3>
+
+    <button onclick="save()">💾 Manual Save</button>
+
+    <button class="danger" onclick="hardReset()">⚠️ Hard Reset</button>
+
+  </div>
+
+</div>
+
+
+
+<div id="adminPanel" class="panel">
+
+  <div class="card" style="background: rgba(0,0,0,0.9); color: #00ff00; font-family: 'Courier New', monospace; border: 2px solid #00ff00;">
+
+    <h3 style="text-align:center; border-bottom: 1px solid #00ff00; margin-top:0;">GOD_MODE_CONSOLE</h3>
+
+    
+
+    <span class="adm-lbl">SET ASSETS</span>
+
+    <div class="adm-row">
+
+        <input type="number" id="setCorn" class="adm-input" placeholder="Corn">
+
+        <button class="admin-btn" onclick="adminSet('corn')">SET</button>
+
+    </div>
+
+    <div class="adm-row">
+
+        <input type="number" id="setRebirth" class="adm-input" placeholder="Rebirths">
+
+        <button class="admin-btn" onclick="adminSet('rebirths')">SET</button>
+
+    </div>
+
+    <div class="adm-row">
+
+        <input type="number" id="setKernels" class="adm-input" placeholder="Kernels">
+
+        <button class="admin-btn" onclick="adminSet('kernels')">SET</button>
+
+    </div>
+
+    <div class="adm-row">
+
+        <input type="number" id="setCpc" class="adm-input" placeholder="Base CPC">
+
+        <button class="admin-btn" onclick="adminSet('cpc')">SET</button>
+
+    </div>
+
+    <div class="adm-row">
+
+        <input type="number" id="setCps" class="adm-input" placeholder="Base CPS">
+
+        <button class="admin-btn" onclick="adminSet('cps')">SET</button>
+
+    </div>
+
+
+
+    <span class="adm-lbl">ENVIRONMENT</span>
+
+    <select id="admWeatherSelect" class="adm-input" style="width:100%; margin-bottom:8px;">
+
+        <option value="Clear">☀️ Clear (x1)</option>
+
+        <option value="Rain">🌧️ Rain (x1.3)</option>
+
+        <option value="Storm">⛈️ Storm (x1.6)</option>
+
+        <option value="Chocolate">🍫 Chocolate (x2.2)</option>
+
+        <option value="Space">🪐 Space (x5)</option>
+
+        <option value="Void">🌌 Void (x15)</option>
+
+        <option value="System">⚠️ OVERLOAD (x500)</option>
+
+    </select>
+
+    <button class="admin-btn" onclick="adminForceWeather()">APPLY WEATHER</button>
+
+
+
+    <span class="adm-lbl" style="margin-top:10px;">ANIMALS</span>
+
+    <div class="adm-row">
+
+        <button class="admin-btn" onclick="adminPet(1.5, 'Chicken', '🐔')">🐔</button>
+
+        <button class="admin-btn" onclick="adminPet(2, 'Pig', '🐷')">🐷</button>
+
+        <button class="admin-btn" onclick="adminPet(5, 'Cow', '🐮')">🐮</button>
+
+    </div>
+
+
+
+    <button class="admin-btn" id="godToggle" onclick="toggleFreeShop()" style="background:#8e44ad;">FREE SHOP: OFF</button>
+
+    <button class="admin-btn" onclick="toggleSpam()">Auto-Clicker</button>
+
+    <button class="admin-btn" onclick="hideCheats()" style="color:red;">Lock Console</button>
+
+  </div>
+
+</div>
+
+
+
+<script>
+
+/* CORE STATE */
+
+let corn=0, cpc=1, cps=0, rebirths=0, weatherMult=1, kernels=0, petMult=1;
+
+let autoClick = false, freeShop = false;
+
+
+
+function getMult(){ return Math.pow(2, rebirths) * petMult; }
+
+
+
+/* ADMIN OVERRIDES */
+
+function adminSet(type) {
+
+    let inputId = 'set' + type.charAt(0).toUpperCase() + type.slice(1);
+
+    let val = parseFloat(document.getElementById(inputId).value);
+
+    if(isNaN(val)) return;
+
+    
+
+    if(type==='corn') corn = val;
+
+    if(type==='rebirths') rebirths = val;
+
+    if(type==='kernels') kernels = val;
+
+    if(type==='cpc') cpc = val;
+
+    if(type==='cps') cps = val;
+
+    
+
+    update(); build(); buildPrestige();
+
+}
+
+
+
+function adminForceWeather() {
+
+    const choice = document.getElementById("admWeatherSelect").value;
+
+    const w = weatherData.find(x => x.n.includes(choice)) || {m:1, c:"#fff6b0"};
+
+    if(choice === "System") { weatherMult = 500; document.body.style.background = "red"; }
+
+    else { weatherMult = w.m; document.body.style.background = `linear-gradient(${w.c},#e2b35a)`; }
+
+    document.getElementById("globalWeather").innerText = choice + " Weather x" + weatherMult;
+
+    update();
+
+}
+
+
+
+function adminPet(m, name, emoji) {
+
+    petMult *= m;
+
+    spawnAnimal(emoji);
+
+    update();
+
+}
+
+
+
+function toggleFreeShop() {
+
+    freeShop = !freeShop;
+
+    document.getElementById("godToggle").innerText = "FREE SHOP: " + (freeShop ? "ON" : "OFF");
+
+    build(); buildPets();
+
+}
+
+
+
+function toggleSpam() { autoClick = !autoClick; }
+
+
+
+/* KONAMI CODE */
+
+const konamiCode = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+
+let currentPos = 0;
+
+document.addEventListener('keydown', (e) => {
+
+  if (e.key === konamiCode[currentPos]) {
+
+    currentPos++;
+
+    if (currentPos === konamiCode.length) { document.getElementById("adminTab").style.display = "block"; currentPos = 0; }
+
+  } else { currentPos = 0; }
+
+});
+
+
+
+function hideCheats() { document.getElementById("adminTab").style.display = "none"; openTab('shop'); }
+
+
+
+/* ANIMAL SPRITE LOGIC */
+
+function spawnAnimal(emoji) {
+
+    const el = document.createElement("div");
+
+    el.className = "animal";
+
+    el.innerText = emoji;
+
+    el.style.left = Math.random() * 90 + "vw";
+
+    el.style.top = Math.random() * 80 + "vh";
+
+    document.body.appendChild(el);
+
+    setInterval(() => {
+
+        el.style.left = Math.random() * 90 + "vw";
+
+        el.style.top = Math.random() * 80 + "vh";
+
+    }, 4000);
+
+}
+
+
+
+/* CLICKING */
+
+document.getElementById("corn").onclick=()=>{
+
+  corn += cpc * getMult() * weatherMult;
+
+  update();
+
+};
+
+
+
+/* DATA LISTS */
+
+const cpcUp=[
+
+  {icon:"👆",name:"Tap",cost:10,add:1}, {icon:"⚡",name:"Shock",cost:60,add:4}, {icon:"🔥",name:"Fire",cost:150,add:8},
+
+  {icon:"💎",name:"Crystal",cost:400,add:15}, {icon:"🤖",name:"Robot",cost:900,add:25}, {icon:"👽",name:"Alien",cost:5000,add:75},
+
+  {icon:"🌌",name:"Cosmic",cost:12000,add:120}, {icon:"👑",name:"King",cost:30000,add:250}, {icon:"🪐",name:"God",cost:80000,add:500},
+
+  {icon:"✨",name:"Final",cost:200000,add:1000}, {icon:"🧪",name:"Mutation",cost:500000,add:5000}, {icon:"🌀",name:"Black Hole",cost:2000000,add:15000},
+
+  {icon:"☀️",name:"Solar Core",cost:10000000,add:50000}
+
+];
+
+
+
+const cpsUp=[
+
+  {icon:"🌾",name:"Farm",cost:10,add:1}, {icon:"🚜",name:"Tractor",cost:25,add:2}, {icon:"🏭",name:"Factory",cost:60,add:4},
+
+  {icon:"🌽",name:"Colony",cost:150,add:8}, {icon:"🏗️",name:"Mega",cost:400,add:15}, {icon:"🌐",name:"Global",cost:900,add:25},
+
+  {icon:"🪐",name:"Space",cost:2000,add:40}, {icon:"☄️",name:"Meteor",cost:5000,add:75}, {icon:"🌌",name:"Galaxy",cost:12000,add:120},
+
+  {icon:"👑",name:"Empire",cost:30000,add:250}, {icon:"🧬",name:"Bio-Dome",cost:1000000,add:10000}, {icon:"🛰️",name:"Dyson Swarm",cost:10000000,add:100000},
+
+  {icon:"🌽",name:"Corn Dimension",cost:100000000,add:1000000}
+
+];
+
+
+
+const petsList = [
+
+    {n:"Chicken", c:5000, m:1.2, e:"🐔"}, 
+
+    {n:"Pig", c:25000, m:1.5, e:"🐷"}, 
+
+    {n:"Golden Cow", c:100000, m:2, e:"🐮"}
+
+];
+
+
+
+const prestUp = [
+
+    {n:"Kernel Strength", c:5, desc:"Double CPC permanently", type:"cpc"},
+
+    {n:"Auto Harvest", c:10, desc:"Double CPS permanently", type:"cps"},
+
+    {n:"Godly Touch", c:50, desc:"x5 CPC permanently", type:"cpc5"},
+
+    {n:"Industrial Revolution", c:100, desc:"x10 CPS permanently", type:"cps10"}
+
+];
+
+
+
+const weatherData=[
+
+  {n:"Rain 🌧️",m:1.3,c:"#cfe8ff",r:"Common"},
+
+  {n:"Storm ⛈️",m:1.6,c:"#a9bcd0",r:"Uncommon"},
+
+  {n:"Chocolate 🍫",m:2.2,c:"#d8a47f",r:"Rare"},
+
+  {n:"Harvest 🌾",m:3,c:"#f7d774",r:"Epic"},
+
+  {n:"Fire 🔥",m:3.5,c:"#ff7b3a",r:"Epic"},
+
+  {n:"Space 🪐",m:5,c:"#2a2a5a",r:"Legendary"},
+
+  {n:"Nebula 🎆",m:8,c:"#8e44ad",r:"Mythic"},
+
+  {n:"Void 🌌",m:15,c:"#000",r:"Eternal"}
+
+];
+
+
+
+const achievements = [
+
+    {id:1, name: "Sprout", req: () => corn >= 10},
+
+    {id:2, name: "Farmer", req: () => corn >= 1000},
+
+    {id:3, name: "Millionaire", req: () => corn >= 1000000},
+
+    {id:10, name: "Reborn", req: () => rebirths >= 1},
+
+    {id:14, name: "Weather Master", req: () => weatherMult >= 5}
+
+];
+
+
+
+/* BUILDERS */
+
+function build(){
+
+  let cpcDiv=document.getElementById("cpc"); let cpsDiv=document.getElementById("cps");
+
+  cpcDiv.innerHTML = ""; cpsDiv.innerHTML = "";
+
+  cpcUp.forEach(u=>{
+
+    let d=document.createElement("div"); d.className="upg";
+
+    let cost = freeShop ? 0 : u.cost;
+
+    d.innerText= `${u.icon} ${u.name} (${cost.toLocaleString()})`;
+
+    d.onclick=()=>{ if(corn>=cost){ if(!freeShop)corn-=cost; cpc+=u.add; update(); } };
+
+    cpcDiv.appendChild(d);
+
+  });
+
+  cpsUp.forEach(u=>{
+
+    let d=document.createElement("div"); d.className="upg";
+
+    let cost = freeShop ? 0 : u.cost;
+
+    d.innerText= `${u.icon} ${u.name} (${cost.toLocaleString()})`;
+
+    d.onclick=()=>{ if(corn>=cost){ if(!freeShop)corn-=cost; cps+=u.add; update(); } };
+
+    cpsDiv.appendChild(d);
+
+  });
+
+}
+
+
+
+function buildPets() {
+
+    let div = document.getElementById("petList"); div.innerHTML = "";
+
+    petsList.forEach(p => {
+
+        let d = document.createElement("div"); d.className="upg";
+
+        let cost = freeShop ? 0 : p.c;
+
+        d.innerHTML = `<b>${p.n}</b><br>Multiplier: x${p.m}<br>Cost: ${cost.toLocaleString()}`;
+
+        d.onclick = () => { if(corn >= cost){ if(!freeShop)corn -= cost; petMult *= p.m; spawnAnimal(p.e); update(); }};
+
+        div.appendChild(d);
+
+    });
+
+}
+
+
+
+function buildPrestige() {
+
+    let div = document.getElementById("prestigeList"); div.innerHTML = "";
+
+    prestUp.forEach(u => {
+
+        let d = document.createElement("div"); d.className="upg";
+
+        d.innerHTML = `<b>${u.n}</b><br>${u.desc}<br>Cost: ${u.c} Kernels`;
+
+        d.onclick = () => { if(kernels >= u.c){ 
+
+            kernels -= u.c; 
+
+            if(u.type==="cpc") cpc*=2; if(u.type==="cps") cps*=2;
+
+            if(u.type==="cpc5") cpc*=5; if(u.type==="cps10") cps*=10;
+
+            update(); buildPrestige(); 
+
+        }};
+
+        div.appendChild(d);
+
+    });
+
+}
+
+
+
+function buildWeatherList(){
+
+  const box=document.getElementById("weatherList"); box.innerHTML="";
+
+  weatherData.forEach(w=>{
+
+    let div=document.createElement("div"); div.className="upg";
+
+    div.innerHTML=`${w.n} — x${w.m} — ${w.r}`;
+
+    box.appendChild(div);
+
+  });
+
+}
+
+
+
+function checkAchievements(){
+
+    let out = "";
+
+    achievements.forEach(a => {
+
+        let done = a.req();
+
+        out += `<div style="padding:8px; margin-bottom:5px; background:${done ? 'rgba(0,255,0,0.15)' : 'rgba(0,0,0,0.05)'}; border-radius:8px;">
+
+                  ${done ? "✅" : "🔒"} <b>${a.name}</b>
+
+                </div>`;
+
+    });
+
+    document.getElementById("achList").innerHTML = out;
+
+}
+
+
+
+function weatherCycle(){
+
+  setTimeout(()=>{
+
+    if(Math.random()<0.35){
+
+      weatherMult=1;
+
+      document.getElementById("globalWeather").innerText="☀️ Clear Weather x1";
+
+      document.body.style.background="linear-gradient(#fff6b0,#e2b35a)";
+
+    } else {
+
+      let w=weatherData[Math.floor(Math.random()*weatherData.length)];
+
+      weatherMult=w.m;
+
+      document.getElementById("globalWeather").innerText=`${w.n} x${w.m}`;
+
+      document.body.style.background=`linear-gradient(${w.c},#e2b35a)`;
+
+    }
+
+    weatherCycle();
+
+  }, 15000);
+
+}
+
+
+
+function rebirth(){
+
+  let cost=Math.floor(1000 * Math.pow(1.8, rebirths));
+
+  if(corn>=cost){
+
+    kernels += Math.floor(Math.sqrt(corn/1000));
+
+    corn=0; cpc=1; cps=0; rebirths++;
+
+    update(); build(); buildPrestige(); alert("Reborn!");
+
+  }
+
+}
+
+
+
+function update(){
+
+  let m = getMult();
+
+  document.getElementById("cornDisplay").innerText = Math.floor(corn).toLocaleString();
+
+  document.getElementById("cpcDisplay").innerText = Math.floor(cpc * m).toLocaleString();
+
+  document.getElementById("cpsDisplay").innerText = Math.floor(cps * m).toLocaleString();
+
+  document.getElementById("rebirthDisplay").innerText = rebirths;
+
+  document.getElementById("multDisplay").innerText = "x" + m.toFixed(1);
+
+  document.getElementById("kernelDisplay").innerText = kernels;
+
+  document.getElementById("rebirthBtn").innerText=`Rebirth (${Math.floor(1000 * Math.pow(1.8, rebirths)).toLocaleString()})`;
+
+  document.getElementById("rebirthStats").innerText = `Multiplier: x${m.toFixed(1)}`;
+
+  checkAchievements();
+
+}
+
+
+
+function openTab(id){ document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active")); document.getElementById(id).classList.add("active"); }
+
+function openSub(id){ document.querySelectorAll(".subpanel").forEach(p=>p.classList.remove("active")); document.getElementById(id).classList.add("active"); }
+
+
+
+setInterval(()=>{
+
+  corn += (cps * getMult() * weatherMult);
+
+  if(autoClick) corn += (cpc * getMult() * weatherMult);
+
+  update();
+
+},1000);
+
+
+
+build(); buildPets(); buildPrestige(); buildWeatherList(); weatherCycle(); update();
+
+</script>
+
+</body>
+
+</html>
